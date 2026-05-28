@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PitchRival — Online Football Manager</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <div class="notif" id="notif"></div>
+
+  <!-- TOPBAR -->
+  <div class="topbar" id="topbar" style="display:none">
+    <div class="logo">PITCH<span>RIVAL</span></div>
+    <div class="nav">
+      <button class="nav-btn active" onclick="showScreen('dashboard')">⚽ Dashboard</button>
+      <button class="nav-btn" onclick="showScreen('league')">🏆 League</button>
+      <button class="nav-btn" onclick="showScreen('auction')">🔥 Auction</button>
+      <button class="nav-btn" onclick="showScreen('squad')">👥 Squad</button>
+      <button class="nav-btn" onclick="showScreen('match')">▶ Match</button>
+    </div>
+    <div class="season-badge">Season 1 · GW <span id="gw-num">4</span></div>
+    <div class="budget-badge">€<span id="budget-display">47.5</span>M</div>
+  </div>
+
+  <div class="main" id="main-content">
+
+    <!-- SETUP -->
+    <div class="screen active" id="screen-setup">
+      <div class="wizard">
+        <div class="players-online-ticker">
+          <div class="pulse"></div>
+          <span><span class="online-num">2,847</span> managers online · 43 auctions live</span>
+        </div>
+        <div class="wizard-step">STEP 1 OF 1 · CLUB CREATION</div>
+        <div class="wizard-title">BUILD YOUR EMPIRE</div>
+        <div class="wizard-sub">Create your club and enter the online league</div>
+        <div class="field">
+          <label>Club Name</label>
+          <input type="text" id="club-name-input" placeholder="e.g. Apex United FC" value="Apex United FC">
+        </div>
+        <div class="field">
+          <label>Club Colors</label>
+          <div class="color-picker" id="color-picker">
+            <div class="color-opt selected" style="background:#22a85f" data-color="#22a85f" onclick="selectColor(this)"></div>
+            <div class="color-opt" style="background:#3498db" data-color="#3498db" onclick="selectColor(this)"></div>
+            <div class="color-opt" style="background:#e74c3c" data-color="#e74c3c" onclick="selectColor(this)"></div>
+            <div class="color-opt" style="background:#f0b429" data-color="#f0b429" onclick="selectColor(this)"></div>
+            <div class="color-opt" style="background:#9b59b6" data-color="#9b59b6" onclick="selectColor(this)"></div>
+            <div class="color-opt" style="background:#e67e22" data-color="#e67e22" onclick="selectColor(this)"></div>
+            <div class="color-opt" style="background:#1abc9c" data-color="#1abc9c" onclick="selectColor(this)"></div>
+            <div class="color-opt" style="background:#e91e8c" data-color="#e91e8c" onclick="selectColor(this)"></div>
+          </div>
+        </div>
+        <div class="field">
+          <label>League</label>
+          <select id="league-select">
+            <option>🌍 Premier Division (Public · 12 spots left)</option>
+            <option>🔒 Friends League (Private · Invite needed)</option>
+            <option>⚡ Elite Series (Competitive · Top 500)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Manager Philosophy</label>
+          <div class="philosophy-grid" id="phil-grid">
+            <div class="phil-btn selected" onclick="selectPhil(this)" data-phil="Gegenpress">
+              <div class="phil-name">⚡ Gegenpress</div>
+              <div class="phil-desc">High press, win the ball high</div>
+            </div>
+            <div class="phil-btn" onclick="selectPhil(this)" data-phil="Tiki-Taka">
+              <div class="phil-name">🎯 Tiki-Taka</div>
+              <div class="phil-desc">Short passes, possession, control</div>
+            </div>
+            <div class="phil-btn" onclick="selectPhil(this)" data-phil="Counterattack">
+              <div class="phil-name">🚀 Counterattack</div>
+              <div class="phil-desc">Compact, quick transitions</div>
+            </div>
+            <div class="phil-btn" onclick="selectPhil(this)" data-phil="Youth Dev">
+              <div class="phil-name">🌱 Youth Dev</div>
+              <div class="phil-desc">Develop prospects, long-term</div>
+            </div>
+          </div>
+        </div>
+        <button class="btn btn-primary" style="width:100%;font-size:16px;padding:14px" onclick="createClub()">
+          CREATE CLUB &amp; JOIN LEAGUE →
+        </button>
+      </div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div class="screen" id="screen-dashboard">
+      <div class="club-hero" id="club-hero">
+        <div class="club-badge" id="club-badge-hero">AU</div>
+        <div class="club-info">
+          <h2 id="hero-club-name">Apex United FC</h2>
+          <p id="hero-philosophy">⚡ Gegenpress · Premier Division</p>
+          <div class="club-stats">
+            <div class="cstat"><div class="cstat-val" id="hero-pos">3rd</div><div class="cstat-lbl">Position</div></div>
+            <div class="cstat"><div class="cstat-val" id="hero-pts">10</div><div class="cstat-lbl">Points</div></div>
+            <div class="cstat"><div class="cstat-val" id="hero-gd">+7</div><div class="cstat-lbl">GD</div></div>
+            <div class="cstat"><div class="cstat-val" id="hero-squad">18</div><div class="cstat-lbl">Squad</div></div>
+          </div>
+        </div>
+        <div style="margin-left:auto">
+          <div class="form-dots" id="hero-form"></div>
+          <div style="font-size:11px;color:var(--muted);text-align:center;margin-top:4px">FORM</div>
+        </div>
+      </div>
+      <div class="stats-grid" style="margin-bottom:12px">
+        <div class="stat-card"><div class="stat-val" style="color:var(--green2)">3</div><div class="stat-lbl">Wins</div></div>
+        <div class="stat-card"><div class="stat-val" style="color:var(--gold)">1</div><div class="stat-lbl">Draws</div></div>
+        <div class="stat-card"><div class="stat-val" style="color:var(--red)">0</div><div class="stat-lbl">Losses</div></div>
+        <div class="stat-card"><div class="stat-val" style="color:var(--blue)">11</div><div class="stat-lbl">Goals For</div></div>
+      </div>
+      <div class="two-col">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><span class="dot"></span>Recent Fixtures</div>
+          </div>
+          <div class="fixtures" id="fixtures-list"></div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><span class="dot" style="background:var(--gold)"></span>AI Squad Analysis</div>
+            <span class="badge badge-green">Live</span>
+          </div>
+          <div class="analysis-grid" id="analysis-grid"></div>
+          <div class="ai-tip" id="ai-tip"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LEAGUE -->
+    <div class="screen" id="screen-league">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><span class="dot" style="background:var(--gold)"></span>Premier Division · Season 1</div>
+          <div style="display:flex;gap:6px">
+            <span class="badge badge-green">GW 4/38</span>
+            <span class="badge badge-blue">12 Teams</span>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>#</th><th>Club</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GF</th><th>GA</th><th>GD</th><th>Form</th><th>Pts</th></tr>
+            </thead>
+            <tbody id="league-tbody"></tbody>
+          </table>
+        </div>
+        <div class="legend">
+          <div class="legend-item"><div class="legend-dot" style="background:rgba(52,152,219,.4)"></div>Champions League</div>
+          <div class="legend-item"><div class="legend-dot" style="background:rgba(240,180,41,.3)"></div>Europa League</div>
+          <div class="legend-item"><div class="legend-dot" style="background:rgba(231,76,60,.3)"></div>Relegation</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AUCTION -->
+    <div class="screen" id="screen-auction">
+      <div class="auction-room">
+        <div class="auction-left">
+          <div class="card" style="margin-bottom:12px">
+            <div class="card-header">
+              <div class="card-title"><span class="dot" style="background:var(--gold)"></span>LIVE AUCTION</div>
+              <div style="display:flex;align-items:center;gap:8px">
+                <div class="bidders-online" id="bidder-avatars"></div>
+                <span class="badge badge-red"><span class="live-dot"></span>LIVE</span>
+              </div>
+            </div>
+            <div class="auction-hero">
+              <div class="player-portrait" id="auction-portrait">⚽</div>
+              <div class="player-ovr" id="auction-ovr">88</div>
+              <div class="player-name" id="auction-name">K. Mbappé</div>
+              <div class="player-meta" id="auction-meta">ST · France · Age 25</div>
+              <div class="player-attrs" id="auction-attrs"></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <div style="text-align:center;flex:1">
+                <div class="label-sm">TIME LEFT</div>
+                <div class="timer-num" id="timer-display">28</div>
+                <div class="label-sm">seconds</div>
+              </div>
+              <div style="text-align:center;flex:1;border-left:1px solid var(--border);padding-left:16px">
+                <div class="label-sm">CURRENT BID</div>
+                <div class="current-bid">€<span id="current-bid-val">42.0</span>M</div>
+                <div class="label-sm" id="bid-leader">FC Dynamo Madrid</div>
+              </div>
+            </div>
+            <div class="bid-log" id="bid-log"></div>
+            <div class="bid-input-row">
+              <input class="bid-input" type="number" id="bid-input" placeholder="Your bid (M)" step="0.5">
+              <button class="btn btn-gold" onclick="placeBid()">BID NOW</button>
+            </div>
+            <div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap">
+              <button class="btn btn-ghost btn-sm" onclick="quickBid(1)">+€1M</button>
+              <button class="btn btn-ghost btn-sm" onclick="quickBid(2.5)">+€2.5M</button>
+              <button class="btn btn-ghost btn-sm" onclick="quickBid(5)">+€5M</button>
+              <button class="btn btn-ghost btn-sm" style="margin-left:auto" onclick="toggleAutoBid()" id="autobid-btn">🤖 Auto-Bid</button>
+            </div>
+          </div>
+        </div>
+        <div class="auction-right">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title" style="font-size:16px">Auction Queue</div>
+              <span class="badge badge-gold">8 players</span>
+            </div>
+            <div class="auction-queue" id="auction-queue"></div>
+          </div>
+          <div class="card" style="margin-top:12px">
+            <div class="card-header"><div class="card-title" style="font-size:15px">Your Signings</div></div>
+            <div id="my-signings"></div>
+            <div class="budget-row">Budget: <span style="color:var(--green2);font-weight:900">€<span id="auction-budget">47.5</span>M</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SQUAD -->
+    <div class="screen" id="screen-squad">
+      <div class="two-col">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><span class="dot"></span>Formation</div>
+          </div>
+          <div class="formation-btns" id="formation-btns">
+            <button class="form-btn active" onclick="setFormation('4-3-3',this)">4-3-3</button>
+            <button class="form-btn" onclick="setFormation('4-2-3-1',this)">4-2-3-1</button>
+            <button class="form-btn" onclick="setFormation('4-4-2',this)">4-4-2</button>
+            <button class="form-btn" onclick="setFormation('5-3-2',this)">5-3-2</button>
+            <button class="form-btn" onclick="setFormation('3-5-2',this)">3-5-2</button>
+          </div>
+          <div class="pitch" id="pitch">
+            <svg class="pitch-lines" viewBox="0 0 280 360" preserveAspectRatio="none">
+              <rect x="10" y="10" width="260" height="340" rx="4" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="1.5"/>
+              <line x1="10" y1="180" x2="270" y2="180" stroke="rgba(255,255,255,.1)" stroke-width="1"/>
+              <ellipse cx="140" cy="180" rx="35" ry="35" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="1"/>
+              <rect x="80" y="10" width="120" height="50" rx="2" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="1"/>
+              <rect x="80" y="300" width="120" height="50" rx="2" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="1"/>
+              <circle cx="140" cy="30" r="3" fill="rgba(255,255,255,.2)"/>
+              <circle cx="140" cy="330" r="3" fill="rgba(255,255,255,.2)"/>
+              <circle cx="140" cy="180" r="3" fill="rgba(255,255,255,.2)"/>
+            </svg>
+            <div id="pitch-players"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><span class="dot"></span>Squad (<span id="squad-count">18</span>)</div>
+            <span class="badge badge-gold" id="squad-ovr-badge">OVR 82</span>
+          </div>
+          <div class="tabs">
+            <button class="tab active" onclick="setSquadTab('xi',this)">Starting XI</button>
+            <button class="tab" onclick="setSquadTab('bench',this)">Bench</button>
+            <button class="tab" onclick="setSquadTab('all',this)">All Players</button>
+          </div>
+          <div class="squad-list" id="squad-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MATCH -->
+    <div class="screen" id="screen-match">
+      <div class="match-scoreboard">
+        <div class="label-sm" style="margin-bottom:8px">PREMIER DIVISION · GW 5</div>
+        <div class="match-teams">
+          <div class="match-team">
+            <div style="font-size:32px;margin-bottom:4px">🟢</div>
+            <div class="match-team-name" id="home-name-m">Apex United</div>
+            <div class="label-sm">Home</div>
+          </div>
+          <div style="text-align:center">
+            <div class="match-score" id="match-score-display">0 – 0</div>
+            <div class="match-min-label" id="match-min-display">Not started</div>
+            <button class="btn btn-primary btn-sm" id="sim-btn" onclick="startSimulation()" style="margin-top:10px">▶ SIMULATE MATCH</button>
+          </div>
+          <div class="match-team">
+            <div style="font-size:32px;margin-bottom:4px">🔵</div>
+            <div class="match-team-name">FC Dynamo Madrid</div>
+            <div class="label-sm">Away</div>
+          </div>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="match-progress" style="width:0%"></div></div>
+      </div>
+      <div class="two-col">
+        <div class="card">
+          <div class="card-title" style="margin-bottom:14px;font-size:16px">Match Stats</div>
+          <div class="match-stats-grid" id="match-stats-grid">
+            <div class="ms-val ta-r" id="stat-poss-h">50%</div><div class="ms-label">Possession</div><div class="ms-val" id="stat-poss-a">50%</div>
+            <div class="ms-bar-wrap"><div class="ms-bar"><div class="ms-bar-h" id="bar-poss" style="width:50%"></div></div></div><div></div><div></div>
+            <div class="ms-val ta-r" id="stat-shots-h">0</div><div class="ms-label">Shots</div><div class="ms-val" id="stat-shots-a">0</div>
+            <div class="ms-bar-wrap"><div class="ms-bar"><div class="ms-bar-h" id="bar-shots" style="width:50%"></div></div></div><div></div><div></div>
+            <div class="ms-val ta-r" id="stat-xg-h">0.0</div><div class="ms-label">xG</div><div class="ms-val" id="stat-xg-a">0.0</div>
+            <div class="ms-bar-wrap"><div class="ms-bar"><div class="ms-bar-h" id="bar-xg" style="width:50%"></div></div></div><div></div><div></div>
+            <div class="ms-val ta-r" id="stat-corners-h">0</div><div class="ms-label">Corners</div><div class="ms-val" id="stat-corners-a">0</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title" style="margin-bottom:12px;font-size:16px">Commentary</div>
+          <div class="commentary" id="commentary-log">
+            <div class="comment-line"><span class="comment-min">–</span><span class="comment-text muted">Press Simulate to start...</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+<script src="game.js"></script>
+</body>
+</html>
